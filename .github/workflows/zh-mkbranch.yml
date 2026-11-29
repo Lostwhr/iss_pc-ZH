@@ -1,0 +1,26 @@
+# 一次性工具：把官方 beta-2026.11.24-161f2b9 的提交建成一个分支，作为汉化的基线。
+name: zh-mkbranch
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  mkbranch:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Create zh-base branch at 161f2b9
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          sha=161f2b929adbbaf9c79a263be49997bab5002391
+          if gh api "repos/$GH_REPO/git/ref/heads/zh-base" >/dev/null 2>&1; then
+            echo 'zh-base already exists'
+          else
+            gh api -X POST "repos/$GH_REPO/git/refs" -f ref=refs/heads/zh-base -f sha=$sha
+          fi
+          gh api "repos/$GH_REPO/branches/zh-base" --jq '.commit.sha, .commit.commit.message'
