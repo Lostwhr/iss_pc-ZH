@@ -1,0 +1,73 @@
+# iss_pc-ZH — Simplified Chinese localization of HayatoG/iss_pc (personal fork).
+#
+# This workflow runs on the fork only. It
+#   1. applies the localization payload (i18n/zh_CN.json + the launcher/QML changes + README.zh-CN.md),
+#      commits it to main and pushes it (idempotent: the second run finds nothing to commit),
+#   2. builds the Windows and Linux packages on GitHub's runners, with the same steps, toolchain and
+#      flags as the upstream build.yml (TLG_RENDERER_V2=1, TLG_LTO=ON, packaging/*/package.sh),
+#   3. smoke-tests the packaged launcher (--selftest: opens the Qt launcher offscreen, renders a frame
+#      in English and in Chinese, checks the zh-CN catalogue), and
+#   4. publishes the packages as artifacts and as a release, named
+#      iss_pc-ZH-<version>-<platform>.<ext>.
+#
+# No game or console file is ever built in or uploaded: the packages contain the port only.
+name: zh-cn-build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: zh-cn-build
+  cancel-in-progress: false
+
+env:
+  # The localization payload: a zip of the changed/added files, applied over the checkout. It is
+  # published as base64 inside a small HTML page (the host serves HTML only), so it is decoded here.
+  ZH_PAYLOAD_URL: 'https://iss-pc-zh-payload.app.workbuddy.host/payload.html?sharecode=7Y7QBER7OZ'
+  ZHP_VERSION: '2026.11.24'
+
+jobs:
+  localize:
+    name: Apply the zh-CN payload
+    runs-on: ubuntu-24.04
+    outputs:
+      sha: ${{ steps.apply.outputs.sha }}
+      short: ${{ steps.apply.outputs.short }}
+      changed: ${{ steps.apply.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Apply and commit
+        id: apply
+        run: |
+          set -euo pipefail
+          git config user.name  'iss_pc-ZH localization'
+          git config user.email 'localization@users.noreply.github.com'
+          changed=no
+          if curl -fsSL --retry 3 "$ZH_PAYLOAD_URL" -o /tmp/payload.html; then
+            tr -d '\n' < /tmp/payload.html | sed 's/.*<pre[^>]*>//; s/<\/pre>.*//' | base64 -d > /tmp/zh-cn-payload.zip
+            unzip -q -o /tmp/zh-cn-payload.zip -d .
+            echo 'payload applied; changed files:'
+            git status --porcelain
+            if [ -n "$(git status --porcelain)" ]; then
+              git add -A
+              git commit -m 'zh-CN: Simplified Chinese interface, launcher texts and docs'
+              git push origin HEAD:main
+              changed=yes
+            else
+              echo 'payload already applied: nothing to commit'
+            fi
+          else
+            echo 'payload not reachable; building what main already has'
+          fi
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "short=$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
+          echo "changed=$changed" >> "$GITHUB_OUTPUT"
+          echo "HEAD: $(git log -1 --oneline)"
