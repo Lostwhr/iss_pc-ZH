@@ -68,4 +68,12 @@ QtObject {
     // Translation: reading Backend.lang inside makes every binding that calls it re-evaluate
     // when the player switches language.
     function tr(key) { var l = Backend.lang; return Backend.t(key) }
+
+    // The few strings the QML keeps inline (they are not keys of i18n/strings.json): (English,
+    // Portuguese, Chinese). Reading Backend.lang keeps those bindings live too.
+    function tri(en, pt, zh) {
+        var l = Backend.lang
+        if (l === "zh_CN") return zh
+        return l === "pt_BR" ? pt : en
+    }
 }

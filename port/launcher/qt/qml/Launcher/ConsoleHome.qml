@@ -17,8 +17,8 @@ FocusScope {
     readonly property real margin: width < 1150 ? 40 : 64
     readonly property var gameOptions: { var folder = Backend.gameDir; var language = Backend.lang; var earned = Backend.trophiesEarned; return Backend.gameOptions }
     readonly property string gameTitle: gameOptions[Backend.gameIndex].label
-    readonly property string startLabel: Backend.lang === "pt_BR" ? "Iniciar" : "Start"
-    readonly property string optionsLabel: Backend.lang === "pt_BR" ? "Opções" : "Options"
+    readonly property string startLabel: Theme.tri("Start", "Iniciar", "开始游戏")
+    readonly property string optionsLabel: Theme.tri("Options", "Opções", "选项")
     readonly property real tileSize: height < 550 ? 120 : height < 650 ? 168 : 242
     readonly property color labelColor: "#ffffff"
     readonly property color controlAccent: "#a9afb9"
@@ -199,7 +199,7 @@ FocusScope {
         background: Rectangle { color: "#071d3a"; border.width: 1; border.color: "#507aab" }
         contentItem: Item {
             Text { x: 28; y: 16; width: parent.width - 176; text: page.optionsLabel + " · " + page.gameTitle; color: "white"; font.family: Theme.fontText; font.pixelSize: 24; elide: Text.ElideRight }
-            ConsoleButton { objectName: "gameOptionsClose"; property bool controllerHeader: true; anchors.right: parent.right; anchors.rightMargin: 24; y: 12; height: 36; text: Backend.lang === "pt_BR" ? "Fechar" : "Close"; onClicked: page.optionsOpen = false }
+            ConsoleButton { objectName: "gameOptionsClose"; property bool controllerHeader: true; anchors.right: parent.right; anchors.rightMargin: 24; y: 12; height: 36; text: Theme.tri("Close", "Fechar", "关闭"); onClicked: page.optionsOpen = false }
             Loader {
                 x: 0; y: 64; width: parent.width; height: parent.height - 64
                 active: options.visible

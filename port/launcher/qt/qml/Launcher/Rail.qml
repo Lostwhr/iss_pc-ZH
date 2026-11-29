@@ -32,7 +32,7 @@ Rectangle {
     Row {
         anchors.right: parent.right; anchors.rightMargin: 40; y: 13; spacing: 22
         Text { text: Backend.footerVersion; color: "#b9d8f6"; font.family: Theme.fontText; font.pixelSize: 12; anchors.verticalCenter: parent.verticalCenter }
-        ConsoleButton { id: languageButton; objectName: "launcherLanguage"; height: 30; width: 66; text: Backend.lang === "pt_BR" ? "PT-BR" : "EN-US"; onClicked: Backend.setLang(Backend.lang === "pt_BR" ? "en_US" : "pt_BR") }
+        ConsoleButton { id: languageButton; objectName: "launcherLanguage"; height: 30; width: 66; text: Backend.lang === "pt_BR" ? "PT-BR" : (Backend.lang === "zh_CN" ? "ZH-CN" : "EN-US"); onClicked: Backend.setLang(Backend.lang === "pt_BR" ? "en_US" : (Backend.lang === "zh_CN" ? "pt_BR" : "zh_CN")) }
         ConsoleButton { id: advancedButton; objectName: "launcherAdvanced"; height: 30; width: Backend.lang === "pt_BR" ? 184 : 146; text: Theme.tr("adv_tabs_label"); onClicked: root.advancedRequested(!Backend.showAdvanced) }
         Text {
             id: clock; color: "white"; font.family: Theme.fontText; font.pixelSize: 16

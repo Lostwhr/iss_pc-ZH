@@ -152,7 +152,7 @@ Item {
     Column {
         x: page.width - 288; y: 26; width: 252; spacing: 12
         Text {
-            text: Backend.lang === "pt_BR" ? "Mods por jogo" : "Mods by game"
+            text: Theme.tri("Mods by game", "Mods por jogo", "按游戏分组的模组")
             color: "white"; font.family: Theme.fontText; font.pixelSize: 20; font.weight: Font.Medium
         }
         Repeater {

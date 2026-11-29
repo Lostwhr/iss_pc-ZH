@@ -2,6 +2,12 @@
 
 <h1 align="center">inFAMOUS Second Son — native PC port</h1>
 
+> **iss_pc-ZH · 简体中文汉化版（个人分支，非官方）。**
+> 界面、提示与错误信息已完整汉化为简体中文，功能与官方版一致。
+> 中文说明与汉化范围见 **[README.zh-CN.md](README.zh-CN.md)**。｜
+> **Chinese (Simplified) localization of this port — personal fork, not official:** see [README.zh-CN.md](README.zh-CN.md).
+> Upstream: [HayatoG/iss_pc](https://github.com/HayatoG/iss_pc) · GPL-2.0.
+
 <p align="center"><a href="https://buymeacoffee.com/hayatog"><img src="https://img.shields.io/badge/Buy_me_a_coffee-Support_the_project-FFDD00?logo=buymeacoffee&amp;logoColor=000000" alt="Buy me a coffee"></a></p>
 
 <p align="center">

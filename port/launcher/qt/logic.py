@@ -22,7 +22,9 @@ import userdata  # noqa: E402
 import shader_cache  # noqa: E402
 
 # ---------------------------------------------------------------------------------------- i18n
-LANGS = ('pt_BR', 'en_US')
+# zh_CN: the Simplified Chinese interface (localization by Lostwhr / iss_pc-ZH). Its catalogue lives in
+# i18n/zh_CN.json and never replaces strings.json: a key missing there falls back to the English text.
+LANGS = ('pt_BR', 'en_US', 'zh_CN')
 # Names of the game languages (same as GAME_LANGUAGE_NAMES of the Tk launcher, which needs tkinter to import).
 GAME_LANGUAGE_NAMES = {'en': 'English', 'en_GB': 'English (UK)', 'pt_BR': 'Português (Brasil)',
                        'pt_PT': 'Português (Portugal)', 'es_LA': 'Español (Latinoamérica)', 'es': 'Español (España)',
@@ -35,6 +37,19 @@ GAME_LANGUAGE_NAMES = {'en': 'English', 'en_GB': 'English (UK)', 'pt_BR': 'Portu
 
 def load_strings(path=HERE / 'i18n' / 'strings.json'):
     return json.loads(Path(path).read_text(encoding='utf-8'))
+
+
+def load_zh(path=HERE / 'i18n' / 'zh_CN.json'):
+    """The Simplified Chinese catalogue as a flat {key: text} map (i18n/zh_CN.json, '_strings' block).
+    A missing or broken file gives an empty map: the launcher then shows the English texts."""
+    try:
+        data = json.loads(Path(path).read_text(encoding='utf-8-sig'))
+    except (OSError, ValueError):
+        return {}
+    entries = data.get('_strings', data) if isinstance(data, dict) else {}
+    if not isinstance(entries, dict):
+        return {}
+    return {k: v for k, v in entries.items() if not k.startswith('_') and isinstance(v, str)}
 
 
 def tk_text():
@@ -66,19 +81,55 @@ def is_portuguese(settings):
     return system_is_portuguese() if choice == 'auto' else choice == 'pt_BR'
 
 
-class Translator:
-    """t(key): Qt strings first (i18n/strings.json), then the Tk launcher's TEXT table."""
+def system_is_chinese():
+    """True when the system locale asks for Chinese (zh, zh_CN, zh_TW, zh-Hans...)."""
+    for name in ('LC_ALL', 'LC_MESSAGES', 'LANG'):
+        value = os.environ.get(name)
+        if value:
+            return value.lower().startswith('zh')
+    try:
+        return (locale.getlocale()[0] or '').lower().startswith('zh')
+    except ValueError:
+        return False
 
-    def __init__(self, settings, strings=None, tk=None):
+
+def is_chinese(settings):
+    choice = settings.get('ui_language', 'auto')
+    return system_is_chinese() if choice == 'auto' else choice == 'zh_CN'
+
+
+class Translator:
+    """t(key): Qt strings first (i18n/strings.json), then the Tk launcher's TEXT table.
+    With the Chinese interface the key is looked up in i18n/zh_CN.json instead, and the English
+    text of the two tables is the fallback: an untranslated key never breaks a screen."""
+
+    def __init__(self, settings, strings=None, tk=None, zh=None):
         self.settings = settings
         self.strings = load_strings() if strings is None else strings
         self.tk = tk_text() if tk is None else tk
+        self.zh_strings = load_zh() if zh is None else zh
 
     def pt(self):
         return is_portuguese(self.settings)
 
-    def __call__(self, key, **fmt):
+    def zh(self):
+        return is_chinese(self.settings)
+
+    def _english(self, key):
         if key in self.strings:
+            return self.strings[key]['en']
+        if key in self.tk:
+            return self.tk[key][0]
+        return None
+
+    def __call__(self, key, **fmt):
+        if self.zh():
+            text = self.zh_strings.get(key)
+            if text is None:
+                text = self._english(key)
+            if text is None:
+                return key
+        elif key in self.strings:
             entry = self.strings[key]
             text = entry['pt'] if self.pt() else entry['en']
         elif key in self.tk:
@@ -91,9 +142,16 @@ class Translator:
         except (KeyError, IndexError):
             return text
 
+    def pick(self, en, pt):
+        """One (English, Portuguese) pair of a data table, in the launcher's language: the Chinese
+        catalogue is keyed by the English text, so a translated entry wins over both."""
+        if self.zh():
+            return self.zh_strings.get(en, en)
+        return pt if self.pt() else en
+
     def pair(self, pair):
         """An (en, pt) tuple from backports_table."""
-        return pair[1] if self.pt() else pair[0]
+        return self.pick(pair[0], pair[1])
 
 
 # ------------------------------------------------------------------------------------ fix groups

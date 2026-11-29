@@ -54,7 +54,7 @@ FocusScope {
             id: gameColumn
             x: 48; y: 32; width: parent.width - 96; spacing: 16
             Text { text: Theme.tr("nav_trophies"); color: "white"; font.family: Theme.fontText; font.pixelSize: 36; font.weight: Font.Light }
-            Text { text: Backend.lang === "pt_BR" ? "Escolha um jogo para ver os troféus." : "Choose a game to view its trophies."
+            Text { text: Theme.tri("Choose a game to view its trophies.", "Escolha um jogo para ver os troféus.", "请选择一款游戏以查看它的奖杯。")
                    color: "#bad7f4"; font.family: Theme.fontText; font.pixelSize: 15 }
             TrophySummary { width: parent.width; height: 120; games: library.games }
             Item { width: 1; height: 8 }
@@ -124,7 +124,7 @@ FocusScope {
         anchors.fill: parent; visible: library.detailsOpen
         ConsoleButton {
             x: 36; y: 14; height: 36
-            text: Backend.lang === "pt_BR" ? "Todos os jogos" : "All games"
+            text: Theme.tri("All games", "Todos os jogos", "全部游戏")
             iconPath: "M15 5l-7 7 7 7"
             onClicked: library.backToGames()
         }

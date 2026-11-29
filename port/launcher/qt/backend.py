@@ -133,7 +133,7 @@ class FixesModel(QAbstractListModel):
             items = [i for i in backports_table.ADVANCED if i.tab == area and self._matches(i, words, t)]
             if not items:
                 continue
-            rows.append({'kind': 'header', 'id': 'hdr-' + area, 'title': title_pt if t.pt() else title_en, 'note': ''})
+            rows.append({'kind': 'header', 'id': 'hdr-' + area, 'title': t.pick(title_en, title_pt), 'note': ''})
             rows += [self.item_row(i, states) for i in items]
         self.beginResetModel()
         self.rows = rows
@@ -178,7 +178,7 @@ class FixesModel(QAbstractListModel):
             if item.vtype == 'bool':  # automatic: the GPU code decides
                 options = [('auto', t('exp_auto')), ('1', t('exp_on')), ('0', t('exp_off'))]
             else:
-                options = [(v, (pt if t.pt() else en)) for v, en, pt in item.choices]
+                options = [(v, t.pick(en, pt)) for v, en, pt in item.choices]
             row['control'] = 'combo'
             row['options'] = [{'value': v, 'label': label} for v, label in options]
             row['index'] = next((n for n, (v, _) in enumerate(options) if v == row['value']), 0)
@@ -402,6 +402,8 @@ class Backend(QObject):
 
     @Property(str, notify=langChanged)
     def lang(self):
+        if self.t_.zh():
+            return 'zh_CN'
         return 'pt_BR' if self.t_.pt() else 'en_US'
 
     # -- Advanced settings switch (2026-11-22): shows the Advanced and Fixes tabs; off by default -----
@@ -1193,13 +1195,18 @@ class Backend(QObject):
         photo = logic.GUIDE_DIR / kind['photo']
         if not photo.is_file():
             return {}
-        lang = 'pt' if self.t_.pt() else 'en'
+        pick = self.t_.pick
         common = table['common']
+
+        def txt(entry):
+            """One {en, pt} text of the table, in the launcher's language (zh comes from i18n/zh_CN.json)."""
+            return pick(entry['en'], entry['pt'])
+
         return {'photoUrl': QUrl.fromLocalFile(str(photo)).toString(), 'size': kind['size'], 'name': kind['name'],
                 'controls': kind['controls'], 'callouts': kind.get('callouts', {}), 'colors': table['colors'],
-                'kicker': common['kicker'][lang], 'title': common['title'][lang],
-                'subtitle': common['subtitle'][lang], 'footer': common['footer'][lang],
-                'rows': [{'n': i + 1, 'title': common['titles'][i][lang], 'detail': kind['details'][i][lang],
+                'kicker': txt(common['kicker']), 'title': txt(common['title']),
+                'subtitle': txt(common['subtitle']), 'footer': txt(common['footer']),
+                'rows': [{'n': i + 1, 'title': txt(common['titles'][i]), 'detail': txt(kind['details'][i]),
                           'controls': kind['items'][i]} for i in range(len(kind['items']))]}
 
     @Property(str, constant=True)

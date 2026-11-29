@@ -234,7 +234,10 @@ class Support(QObject):
         gpu = self._info.get('gpu') if self._info else None
         known = report.known_for(self._issues, gpu, self.os_key())
         for k in known:
-            k['title'] = k['title']['pt' if self.backend.t_.pt() else 'en']
+            # Chinese has its own catalogue keyed by the English text; en/pt fall back to the table.
+            k['title'] = self.backend.t_.pick(k['title']['en'], k['title']['pt'])
+            if isinstance(k.get('what'), dict):
+                k['what'] = self.backend.t_.pick(k['what']['en'], k['what']['pt'])
         if short:
             text = report.short_report(rows, summary, self.t)
             if self._description.strip():

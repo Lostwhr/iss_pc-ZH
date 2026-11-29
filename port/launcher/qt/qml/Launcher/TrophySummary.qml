@@ -25,17 +25,17 @@ FocusScope {
     }
     Text {
         x: 18; y: 12; width: parent.width - 36
-        text: (Backend.lang === "pt_BR" ? "Troféus · ambos os jogos" : "Trophies · both games") + "  ·  " + summary.earned
+        text: Theme.tri("Trophies · both games", "Troféus · ambos os jogos", "奖杯 · 两款游戏") + "  ·  " + summary.earned
         color: "#e5f1ff"; font.family: Theme.fontText; font.pixelSize: 14; elide: Text.ElideRight
     }
     Row {
         x: 12; y: 43; width: parent.width - 24
         Repeater {
             model: [
-                {key: "platinum", label: Backend.lang === "pt_BR" ? "Platina" : "Platinum", color: "#aeefff"},
-                {key: "gold", label: Backend.lang === "pt_BR" ? "Ouro" : "Gold", color: "#ffce65"},
-                {key: "silver", label: Backend.lang === "pt_BR" ? "Prata" : "Silver", color: "#e0e7f3"},
-                {key: "bronze", label: "Bronze", color: "#e5a17b"}
+                {key: "platinum", label: Theme.tri("Platinum", "Platina", "白金"), color: "#aeefff"},
+                {key: "gold", label: Theme.tri("Gold", "Ouro", "金"), color: "#ffce65"},
+                {key: "silver", label: Theme.tri("Silver", "Prata", "银"), color: "#e0e7f3"},
+                {key: "bronze", label: Theme.tri("Bronze", "Bronze", "铜"), color: "#e5a17b"}
             ]
             Column {
                 width: (summary.width - 24) / 4; spacing: 4
