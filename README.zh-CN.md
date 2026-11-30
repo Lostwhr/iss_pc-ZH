@@ -32,14 +32,25 @@
 
 本仓库的 Windows / Linux 版本由 **GitHub Actions 在云端编译**，本机无需任何编译环境。
 
-1. 打开仓库的 **Actions** 页面，选择 `zh-cn-build` 工作流。
-2. 最新一次 `success` 的运行中，页面底部 **Artifacts** 区域下载：
-   - `iss_pc-ZH-<版本号>-windows-x86_64.zip`
-   - `iss_pc-ZH-<版本号>-linux-x86_64.tar.gz`
-3. 解压后运行 `inFAMOUS Second Son.exe`（Linux 为 `inFAMOUS Second Son`）。
+**方式一：Release（推荐）** — 打开仓库右侧 **Releases**，进入最新一条 `iss_pc-ZH 2026.11.24 (...)`，
+在 **Assets** 中下载：
 
-也可以手动触发：**Actions → zh-cn-build → Run workflow**（选择 `main` 分支）。
+- `iss_pc-ZH-2026.11.24-<commit>-windows-x86_64.zip`
+- `iss_pc-ZH-2026.11.24-<commit>-linux-x86_64.tar.gz`
+- `SHA256SUMS`（校验用：`sha256sum -c SHA256SUMS`）
 
+**方式二：Actions Artifacts** — 打开 **Actions → `zh-cn-build`**，点最新一次 `success` 的运行，
+在页面底部 **Artifacts** 区域下载同名的两个包。
+
+解压后运行 `inFAMOUS Second Son.exe`（Linux 为 `inFAMOUS Second Son`）。
+
+手动重新编译：**Actions → zh-cn-build → Run workflow**（分支选 `main`）。
+勾选 `Rebuild even when main already matches the payload` 可在源码无变化时强制重建；
+不勾选时，若 `main` 已与汉化内容一致，工作流只做校验并跳过编译，不会重复消耗构建配额。
+
+> **关于包内 `VERSION` 文件**：内容形如 `v2026.11.30-f15fde3`，它由上游 `packaging/*/package.sh`
+> 用**打包时的 UTC 日期**加**构建所用 commit** 生成，反映的是构建时间，**不是**源码基线版本。
+> 真正的源码基线始终是 **beta-2026.11.24（161f2b9）**，`localize` 阶段会把源码树强制对齐到该提交。
 ## 首次使用
 
 1. 解压到任意你有写入权限的目录（不要放在 `C:\Program Files` 下）。
