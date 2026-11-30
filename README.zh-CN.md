@@ -48,9 +48,10 @@
 勾选 `Rebuild even when main already matches the payload` 可在源码无变化时强制重建；
 不勾选时，若 `main` 已与汉化内容一致，工作流只做校验并跳过编译，不会重复消耗构建配额。
 
-> **关于包内 `VERSION` 文件**：内容形如 `v2026.11.30-f15fde3`，它由上游 `packaging/*/package.sh`
+> **关于包内 `VERSION` 文件**：内容形如 `v2026.11.29-ba1ba66`，它由上游 `packaging/*/package.sh`
 > 用**打包时的 UTC 日期**加**构建所用 commit** 生成，反映的是构建时间，**不是**源码基线版本。
 > 真正的源码基线始终是 **beta-2026.11.24（161f2b9）**，`localize` 阶段会把源码树强制对齐到该提交。
+
 ## 首次使用
 
 1. 解压到任意你有写入权限的目录（不要放在 `C:\Program Files` 下）。
