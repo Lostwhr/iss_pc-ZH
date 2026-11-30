@@ -1,6 +1,8 @@
 # iss_pc-ZH — personal Simplified Chinese localization of HayatoG/iss_pc (GPL-2.0).
-# 1) localize: applies the zh-CN payload to main (idempotent; never touches .github/workflows,
-#    the GITHUB_TOKEN of a fork cannot push workflow files);
+# Base release: beta-2026.11.24-161f2b9 only. Nothing newer is mixed in.
+# 1) localize: resets the tree to 161f2b9, then writes the zh-CN payload and commits to main
+#    (idempotent; never touches file content of .github/workflows, the GITHUB_TOKEN of a fork
+#    cannot push workflow changes);
 # 2) windows / linux: same runner, toolchain, flags and packaging steps as the upstream build.yml;
 # 3) release: publishes the iss_pc-ZH-<version>-<platform> packages with SHA256SUMS.
 # No game or console file is ever built in or uploaded.
@@ -47,6 +49,28 @@ jobs:
           git config user.name 'iss_pc-ZH localization'
           git config user.email 'localization@users.noreply.github.com'
           changed=no
+          # --- align the source tree with the official beta-2026.11.24-161f2b9 ---
+          # Every localized file is edited against 161f2b9, so the tree must be exactly that
+          # release before the payload is written. The merge that brought zh-base into main kept
+          # the newer 2026.11.29 files, which is why the first package reported a 2026.11.29 VERSION.
+          BASE_SHA=161f2b929adbbaf9c79a263be49997bab5002391
+          if ! git cat-file -e "${BASE_SHA}^{commit}" 2>/dev/null; then
+            git fetch --no-tags origin "$BASE_SHA"
+          fi
+          # .github/workflows stays exactly as it is on main: the fork GITHUB_TOKEN is not allowed
+          # to create or update workflow files, and the localization does not need to touch them.
+          git checkout "$BASE_SHA" -- . ':(exclude).github/workflows'
+          git ls-tree -r --name-only HEAD | sort > /tmp/head-files.txt
+          git ls-tree -r --name-only "$BASE_SHA" | sort > /tmp/base-files.txt
+          comm -23 /tmp/head-files.txt /tmp/base-files.txt \
+            | grep -v '^\.github/workflows/' > /tmp/extra-files.txt || true
+          if [ -s /tmp/extra-files.txt ]; then
+            echo 'dropping files that are not part of 161f2b9:'
+            cat /tmp/extra-files.txt
+            xargs -r -a /tmp/extra-files.txt git rm -q --
+          fi
+          echo "aligned to $BASE_SHA"
+          git status --porcelain | head -20
           curl -fsSL --retry 3 "$ZH_PAYLOAD_URL" -o /tmp/payload.html
           tr -d '\n' < /tmp/payload.html | sed 's/.*<pre[^>]*>//; s/<\/pre>.*//' | base64 -d > /tmp/payload.json
           python3 - <<'PY'
@@ -73,9 +97,11 @@ jobs:
           echo "short=$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
           echo "changed=$changed" >> "$GITHUB_OUTPUT"
           git log -1 --oneline
+
   windows:
     name: Windows package
     needs: localize
+    if: needs.localize.outputs.changed == 'yes'
     runs-on: windows-latest
     defaults:
       run:
@@ -152,9 +178,11 @@ jobs:
           path: port/dist/iss_pc-ZH-*-windows-x86_64.zip
           if-no-files-found: error
           retention-days: 14
+
   linux:
     name: Linux package
     needs: localize
+    if: needs.localize.outputs.changed == 'yes'
     runs-on: ubuntu-24.04
     defaults:
       run:
@@ -253,13 +281,15 @@ jobs:
           **iss_pc-ZH — 简体中文汉化版 / Simplified Chinese localization**
 
           Personal fork of [HayatoG/iss_pc](https://github.com/HayatoG/iss_pc) (GPL-2.0), based on the official
-          beta 2026.11.24. The launcher interface, prompts and error messages are in Simplified Chinese;
-          every function, config key and file layout is unchanged. No game files are included.
+          beta 2026.11.24 (161f2b9). The launcher interface, prompts and error messages are in Simplified
+          Chinese; every function, config key and file layout is unchanged. **No game files are included** —
+          you need your own PS4 dump.
 
-          个人汉化分支，功能与官方版一致，不含任何游戏文件。中文说明见仓库中的 README.zh-CN.md。
+          个人汉化分支，基于官方 beta-2026.11.24-161f2b9，功能与官方版一致，不含任何游戏文件。
+          中文说明见仓库中的 `README.zh-CN.md`。
 
-          - Windows 10/11 64-bit: `iss_pc-ZH-<version>-windows-x86_64.zip`
-          - Linux x86-64: `iss_pc-ZH-<version>-linux-x86_64.tar.gz`
+          - Windows 10/11 64-bit: `iss_pc-ZH-2026.11.24-<commit>-windows-x86_64.zip`
+          - Linux x86-64: `iss_pc-ZH-2026.11.24-<commit>-linux-x86_64.tar.gz`
           NOTES
           gh release create "$tag" dist/* --target "${{ needs.localize.outputs.sha }}" \
             --title "iss_pc-ZH ${{ env.ZHP_VERSION }} (${{ needs.localize.outputs.short }})" \
