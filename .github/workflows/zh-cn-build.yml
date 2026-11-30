@@ -1,8 +1,8 @@
 # iss_pc-ZH — personal Simplified Chinese localization of HayatoG/iss_pc (GPL-2.0).
 # Base release: beta-2026.11.24-161f2b9 only. Nothing newer is mixed in.
-# 1) localize: resets the tree to 161f2b9, then writes the zh-CN payload and commits to main
-#    (idempotent; never touches file content of .github/workflows, the GITHUB_TOKEN of a fork
-#    cannot push workflow changes);
+# 1) localize: makes sure main carries exactly the 161f2b9 tree plus the zh-CN payload, then
+#    commits it (idempotent: with no change it reports changed=no and the build is skipped,
+#    unless force_build is set);
 # 2) windows / linux: same runner, toolchain, flags and packaging steps as the upstream build.yml;
 # 3) release: publishes the iss_pc-ZH-<version>-<platform> packages with SHA256SUMS.
 # No game or console file is ever built in or uploaded.
@@ -10,6 +10,11 @@ name: zh-cn-build
 
 on:
   workflow_dispatch:
+    inputs:
+      force_build:
+        description: 'Rebuild even when main already matches the payload'
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths:
@@ -37,6 +42,7 @@ jobs:
       sha: ${{ steps.apply.outputs.sha }}
       short: ${{ steps.apply.outputs.short }}
       changed: ${{ steps.apply.outputs.changed }}
+      build: ${{ steps.apply.outputs.build }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -49,10 +55,9 @@ jobs:
           git config user.name 'iss_pc-ZH localization'
           git config user.email 'localization@users.noreply.github.com'
           changed=no
-          # --- align the source tree with the official beta-2026.11.24-161f2b9 ---
+          # --- keep the tree at the official beta-2026.11.24-161f2b9 release ---
           # Every localized file is edited against 161f2b9, so the tree must be exactly that
-          # release before the payload is written. The merge that brought zh-base into main kept
-          # the newer 2026.11.29 files, which is why the first package reported a 2026.11.29 VERSION.
+          # release before the payload is written.
           BASE_SHA=161f2b929adbbaf9c79a263be49997bab5002391
           if ! git cat-file -e "${BASE_SHA}^{commit}" 2>/dev/null; then
             git fetch --no-tags origin "$BASE_SHA"
@@ -70,7 +75,6 @@ jobs:
             xargs -r -a /tmp/extra-files.txt git rm -q --
           fi
           echo "aligned to $BASE_SHA"
-          git status --porcelain | head -20
           curl -fsSL --retry 3 "$ZH_PAYLOAD_URL" -o /tmp/payload.html
           tr -d '\n' < /tmp/payload.html | sed 's/.*<pre[^>]*>//; s/<\/pre>.*//' | base64 -d > /tmp/payload.json
           python3 - <<'PY'
@@ -85,23 +89,30 @@ jobs:
               target.write_bytes(text.encode('utf-8'))
               print('write ' + name)
           PY
-          if [ -n "$(git status --porcelain)" ]; then
-            git add -A
+          git add -A
+          # git diff --cached --quiet exits 0 when nothing is staged, so this never trips set -e.
+          if git diff --cached --quiet; then
+            echo 'payload already applied: nothing to commit'
+          else
             git commit -m 'zh-CN: Simplified Chinese interface, launcher texts and docs'
             git push origin HEAD:main
             changed=yes
+          fi
+          if [ "$changed" = yes ] || [ "${{ github.event.inputs.force_build }}" = "true" ]; then
+            build=yes
           else
-            echo 'payload already applied: nothing to commit'
+            build=no
           fi
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           echo "short=$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
           echo "changed=$changed" >> "$GITHUB_OUTPUT"
+          echo "build=$build" >> "$GITHUB_OUTPUT"
           git log -1 --oneline
 
   windows:
     name: Windows package
     needs: localize
-    if: needs.localize.outputs.changed == 'yes'
+    if: needs.localize.outputs.build == 'yes'
     runs-on: windows-latest
     defaults:
       run:
@@ -182,7 +193,7 @@ jobs:
   linux:
     name: Linux package
     needs: localize
-    if: needs.localize.outputs.changed == 'yes'
+    if: needs.localize.outputs.build == 'yes'
     runs-on: ubuntu-24.04
     defaults:
       run:
