@@ -1342,7 +1342,7 @@
     {
       "source": "launcher/qt/qml/Launcher/ConsoleHome.qml",
       "destination": "_internal/qt/qml/Launcher/ConsoleHome.qml",
-      "sha256": "d075f78e0e13ae48b9503f632be5dd3129bb9f623440b6c0f4adfb2c04182f2c"
+      "sha256": "3baacced06dcb47669a331ece23f20e540f4f2109c806076f91d08926e5c66c8"
     },
     {
       "source": "launcher/qt/qml/Launcher/ConsoleTile.qml",
@@ -1352,7 +1352,7 @@
     {
       "source": "launcher/qt/qml/Launcher/ConsoleTrophies.qml",
       "destination": "_internal/qt/qml/Launcher/ConsoleTrophies.qml",
-      "sha256": "733731b42f4663eab482e41f7c8c34988a43d3321d18c0d0d7b6d54d132c1fda"
+      "sha256": "18889b94a27acad6989f865df123ef4f974a2dbecb37dba40e5b6d7d799d6fa4"
     },
     {
       "source": "launcher/qt/qml/Launcher/ControlsHub.qml",
@@ -1427,12 +1427,12 @@
     {
       "source": "launcher/qt/qml/Launcher/Main.qml",
       "destination": "_internal/qt/qml/Launcher/Main.qml",
-      "sha256": "754c472785504e4a51a52407e2ef90d2e33186f524dd7fb0745d3af0d5eec72a"
+      "sha256": "fab569a54151cdc330bc5cbdabbc4c488de9c3b66c03cf5b89c26433b6b251b6"
     },
     {
       "source": "launcher/qt/qml/Launcher/ModsPage.qml",
       "destination": "_internal/qt/qml/Launcher/ModsPage.qml",
-      "sha256": "ff339322a0ca77048f2cfbd76a3982c1c4a50057f3340c2b3e14103d03cfdd4e"
+      "sha256": "5331f2b1fd2a09d438889b33aa99bd88c6d639a00182d25eb119a9a433db8737"
     },
     {
       "source": "launcher/qt/qml/Launcher/NavButton.qml",
@@ -1467,7 +1467,7 @@
     {
       "source": "launcher/qt/qml/Launcher/Rail.qml",
       "destination": "_internal/qt/qml/Launcher/Rail.qml",
-      "sha256": "c1dba52232413ee76c0855569ace6e4fa46f69dbde4710f45c22b57380e0deca"
+      "sha256": "4caa88d36810d48e3872e434d7930f49fed2eb71d02868044f2abb742f90dc7e"
     },
     {
       "source": "launcher/qt/qml/Launcher/SavesPage.qml",
@@ -1507,7 +1507,7 @@
     {
       "source": "launcher/qt/qml/Launcher/Theme.qml",
       "destination": "_internal/qt/qml/Launcher/Theme.qml",
-      "sha256": "94305cb52d7c695efc27e49a82b68ea7f9cc2c4cb336feb1c055705218c1e849"
+      "sha256": "19e6b522e72908d30d0b666f6947a15a5987c76ec399f49e48ef06bb88560cac"
     },
     {
       "source": "launcher/qt/qml/Launcher/Toggle.qml",
@@ -1522,7 +1522,7 @@
     {
       "source": "launcher/qt/qml/Launcher/TrophySummary.qml",
       "destination": "_internal/qt/qml/Launcher/TrophySummary.qml",
-      "sha256": "0f61532bbd5c72d4bf8928d7f869f689a8be17ca61d8ae1ec0892e62b2b0cbd0"
+      "sha256": "eee76fb76bacdf0d0ebf97c4babeeaf904c0bb489d3d7eafb8b465456278c3b8"
     },
     {
       "source": "launcher/qt/qml/Launcher/TrophyTile.qml",
@@ -2015,9 +2015,9 @@
     "_internal/qt/qml/Launcher/ConfirmCard.qml": "4a83ee4c1bc0a9885b789df93a30ecc3cafc1d7f86f3ec3a9cc75da4c4bd1b71",
     "_internal/qt/qml/Launcher/ConsoleBackdrop.qml": "b61b6663e77948158c42e20d7d2deb0df27a8a374c7e7182bd926b847098a19a",
     "_internal/qt/qml/Launcher/ConsoleButton.qml": "52a29b81f770bc757d635a0b21eb4245217569a2352c1dca2ffac2956fa4e4bd",
-    "_internal/qt/qml/Launcher/ConsoleHome.qml": "d075f78e0e13ae48b9503f632be5dd3129bb9f623440b6c0f4adfb2c04182f2c",
+    "_internal/qt/qml/Launcher/ConsoleHome.qml": "3baacced06dcb47669a331ece23f20e540f4f2109c806076f91d08926e5c66c8",
     "_internal/qt/qml/Launcher/ConsoleTile.qml": "0dd480f5fd1582386f73a6af04956fe6415eed8b0b49a8ed5602e401081caa3f",
-    "_internal/qt/qml/Launcher/ConsoleTrophies.qml": "733731b42f4663eab482e41f7c8c34988a43d3321d18c0d0d7b6d54d132c1fda",
+    "_internal/qt/qml/Launcher/ConsoleTrophies.qml": "18889b94a27acad6989f865df123ef4f974a2dbecb37dba40e5b6d7d799d6fa4",
     "_internal/qt/qml/Launcher/ControlsHub.qml": "486d51c33608737acdd355aac8f2443565a43ef818bbcf0532459b48c015b601",
     "_internal/qt/qml/Launcher/ControlsPage.qml": "56da7ecf33dc14eef9db876dbc9ac94e35b486271ca0ecee224a4b65a0ac80c0",
     "_internal/qt/qml/Launcher/FirstLightWordmark.qml": "c44718ac7b5810624e91ca0199d06749520bab305e0eb79b87cc5b618a0d4607",
@@ -2032,15 +2032,15 @@
     "_internal/qt/qml/Launcher/Icon.qml": "6059f82ea6722bc18a2d8d4b172dffa7aa59dac1c5a2fdc4769e71eafe28f2c7",
     "_internal/qt/qml/Launcher/LaunchPreparation.qml": "ef703edddd8adcd3e47f8bcf19af300406167ae5465ce6f523e415352b6fb8c8",
     "_internal/qt/qml/Launcher/LevelSlider.qml": "83085b32258d9e15a9a7d1da8326934835d1ced57ffc726130d75d95fa40384c",
-    "_internal/qt/qml/Launcher/Main.qml": "754c472785504e4a51a52407e2ef90d2e33186f524dd7fb0745d3af0d5eec72a",
-    "_internal/qt/qml/Launcher/ModsPage.qml": "ff339322a0ca77048f2cfbd76a3982c1c4a50057f3340c2b3e14103d03cfdd4e",
+    "_internal/qt/qml/Launcher/Main.qml": "fab569a54151cdc330bc5cbdabbc4c488de9c3b66c03cf5b89c26433b6b251b6",
+    "_internal/qt/qml/Launcher/ModsPage.qml": "5331f2b1fd2a09d438889b33aa99bd88c6d639a00182d25eb119a9a433db8737",
     "_internal/qt/qml/Launcher/NavButton.qml": "f1fbce24c5c6b895d64c3019e3d430e3f070a7590a4bf32f742566f268d3998d",
     "_internal/qt/qml/Launcher/NoteBar.qml": "e3b85d8c3d0fb6b683fd739c581260e283f4a569c0643060f61e935cbd40dce2",
     "_internal/qt/qml/Launcher/OptionRow.qml": "90e51739f8c5d7b1636b7fd4a3bcd769fe92c7dfcfa5314f1e33bff81979dc54",
     "_internal/qt/qml/Launcher/PadGlyph.qml": "08becb13e7e5ed446339f6cef869c53075d7270be0683d5a7e7f7f28d08563b1",
     "_internal/qt/qml/Launcher/PlatinumRays.qml": "431e77a4291a154c76d81f60df3a474adbb9c06a779105967c5c9498f5c47316",
     "_internal/qt/qml/Launcher/PolishCard.qml": "237cf4073927f7a10c3cbbdc02dc03ec66be1add3dfc2795b3ddb3e7a78f58e8",
-    "_internal/qt/qml/Launcher/Rail.qml": "c1dba52232413ee76c0855569ace6e4fa46f69dbde4710f45c22b57380e0deca",
+    "_internal/qt/qml/Launcher/Rail.qml": "4caa88d36810d48e3872e434d7930f49fed2eb71d02868044f2abb742f90dc7e",
     "_internal/qt/qml/Launcher/SavesPage.qml": "ba32d4849a4d6f879992f754b2c3257d6f11e96fab6cc75f46e7bc0488e0d679",
     "_internal/qt/qml/Launcher/SectionTitle.qml": "a48746ffee1b533e1cf0755952f3659d112e3399a721b1b23396e427e5b1f42a",
     "_internal/qt/qml/Launcher/Select.qml": "e0962386ffe293d62f6c2401525b3f5a5ebaaae0690f2872638823648f4cad91",
@@ -2048,10 +2048,10 @@
     "_internal/qt/qml/Launcher/SoonPage.qml": "d55c57c39ca9c422a43cb16469725d979a5c724f27c2cf9c1424c56db3b063f0",
     "_internal/qt/qml/Launcher/SupportPage.qml": "8ce666842bea5d8df4d1810316f258340a46b6a697066a4b1ff517b489ccdf9f",
     "_internal/qt/qml/Launcher/Tag.qml": "7f71c0702509c4b4cdc6c67cf67be52fed7afdecd6400243a300e7ef69927fbf",
-    "_internal/qt/qml/Launcher/Theme.qml": "94305cb52d7c695efc27e49a82b68ea7f9cc2c4cb336feb1c055705218c1e849",
+    "_internal/qt/qml/Launcher/Theme.qml": "19e6b522e72908d30d0b666f6947a15a5987c76ec399f49e48ef06bb88560cac",
     "_internal/qt/qml/Launcher/Toggle.qml": "05945a7acd6bb269df9ac066cf16496c467eba20c761eff6eeb70332848281c8",
     "_internal/qt/qml/Launcher/TrophiesPage.qml": "1a5c947e4fcfe2e3b950da88ffc12b2cc0c1ab8b3aa584dd5cdb26b323dc1b68",
-    "_internal/qt/qml/Launcher/TrophySummary.qml": "0f61532bbd5c72d4bf8928d7f869f689a8be17ca61d8ae1ec0892e62b2b0cbd0",
+    "_internal/qt/qml/Launcher/TrophySummary.qml": "eee76fb76bacdf0d0ebf97c4babeeaf904c0bb489d3d7eafb8b465456278c3b8",
     "_internal/qt/qml/Launcher/TrophyTile.qml": "a6d6acb66cff0c0acaf236d84086d1df35eb18a3fa607792fb05dd19c3b76abb",
     "_internal/qt/qml/Launcher/UpdatesPage.qml": "45722cde36e011859980275b4365ab18f0cc40230b001d2765e1e6a962eb5166",
     "_internal/qt/qml/Launcher/Window.qml": "c8ff7eb5315115dd62bb2622a20b3bd21f650421644efa301a147bc13172e129",
