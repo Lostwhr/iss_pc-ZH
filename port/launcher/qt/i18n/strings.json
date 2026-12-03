@@ -228,8 +228,8 @@
     "pt": "Cache de shaders"
   },
   "gfx_what_display_mode": {
-    "en": "Windowed, borderless window or exclusive fullscreen.",
-    "pt": "Janela, janela sem borda ou tela cheia exclusiva."
+    "en": "Windowed or borderless. Alt+Enter switches between them in game.",
+    "pt": "Janela ou sem borda. Alt+Enter alterna entre elas no jogo."
   },
   "gfx_what_vsync": {
     "en": "Waits for the monitor: no tearing, a little more input delay.",
@@ -2064,8 +2064,8 @@
     "pt": "Qualidade da iluminação noturna"
   },
   "gfx_what_v2_lighting_read_window": {
-    "en": "How much video memory the city's night lights may use (renderer v2). Automatic gives full quality on graphics cards with 7 GB of video memory or more (about 2.5 GB used) and a lighter version on smaller cards so they don't run out of memory; night lights are then a little less accurate. Full always uses full quality. Medium (1 GB) saves video memory.",
-    "pt": "Quanta memória de vídeo as luzes noturnas da cidade podem usar (renderer v2). Automático dá qualidade total em placas com 7 GB de memória de vídeo ou mais (cerca de 2,5 GB usados) e uma versão mais leve em placas menores, para não faltar memória; as luzes noturnas ficam um pouco menos precisas. Total usa sempre a qualidade total. Média (1 GB) economiza memória de vídeo."
+    "en": "No longer needed: since 11-26 v3 the city's night lights always have full quality on every graphics card, using only the small part of the lighting data the game actually reads (about 2.5 GB less video memory than before). This setting has no effect any more; it is kept so older settings still load. Leave it on Automatic.",
+    "pt": "Não é mais necessário: desde a 11-26 v3 as luzes noturnas da cidade têm sempre qualidade total em qualquer placa de vídeo, usando só a pequena parte dos dados de iluminação que o jogo realmente lê (cerca de 2,5 GB a menos de memória de vídeo que antes). Esta opção não tem mais efeito; foi mantida para que configurações antigas continuem carregando. Deixe em Automático."
   },
   "guides_hover": {
     "en": "Point at a line in the list to circle its buttons on the controller; click a line to keep it circled.",
@@ -2108,8 +2108,8 @@
     "pt": "Permitir HDR"
   },
   "gfx_what_allow_hdr": {
-    "en": "Lets the game use HDR (renderer v2). Turn on HDR in Windows (Settings > System > Display > Use HDR) and play in Borderless or Fullscreen; the game's own HDR setting then becomes available in its options. Brightness boost for dark scenes: F1 > Image > HDR boost.",
-    "pt": "Deixa o jogo usar HDR (renderer v2). Ligue o HDR no Windows (Configurações > Sistema > Tela > Usar HDR) e jogue em Sem bordas ou Tela cheia; a opção de HDR do próprio jogo fica disponível nas opções dele. Reforço de brilho para cenas escuras: F1 > Imagem > HDR boost."
+    "en": "Lets the game use HDR (renderer v2). Turn on HDR in Windows (Settings > System > Display > Use HDR) and play in Borderless; the game's own HDR setting then becomes available in its options. Brightness boost for dark scenes: F1 > Image > HDR boost.",
+    "pt": "Deixa o jogo usar HDR (renderer v2). Ligue o HDR no Windows (Configurações > Sistema > Tela > Usar HDR) e jogue em Sem bordas; a opção de HDR do próprio jogo fica disponível nas opções dele. Reforço de brilho para cenas escuras: F1 > Imagem > HDR boost."
   },
   "gfx_preset_personal": {
     "en": "Renderer V2 - Custom Personal Graphics",
@@ -2402,5 +2402,273 @@
   "occlusion_hint": {
     "en": "How the game decides how much of a light is visible, which sets how strong the glare around headlights, street lamps and neon is. 4 (recommended) counts it on the GPU like the PS4, so the glow stays hidden behind characters and walls; 0 to 3 are older test modes. Applies on the next start.",
     "pt": "Como o jogo decide quanto de uma luz está visível, o que define a força do brilho em volta de faróis, postes e neon. 4 (recomendado) conta na GPU como no PS4, e o brilho fica escondido atrás de personagens e paredes; 0 a 3 são modos de teste antigos. Vale na próxima abertura."
+  },
+  "gfx_perf_title": {
+    "en": "Your last session",
+    "pt": "Sua última sessão"
+  },
+  "gfx_perf_short": {
+    "en": "Play for a few minutes and this shows what held your frame rate back: your graphics card, your processor or a limit.",
+    "pt": "Jogue por alguns minutos e aqui aparece o que segurou o seu FPS: a placa de vídeo, o processador ou um limite."
+  },
+  "gfx_perf_limit": {
+    "en": "About {fps} FPS, held by your frame rate limit ({limit}). Your PC had room to spare: you can raise detail or the limit on the Play tab.",
+    "pt": "Cerca de {fps} FPS, segurado pelo seu limite de FPS ({limit}). Seu PC teve folga: dá para subir os detalhes ou o limite na aba Jogar."
+  },
+  "gfx_perf_ceiling": {
+    "en": "About {fps} FPS, the game's own maximum ({limit}). Your PC had room to spare: you can raise detail.",
+    "pt": "Cerca de {fps} FPS, o máximo do próprio jogo ({limit}). Seu PC teve folga: dá para subir os detalhes."
+  },
+  "gfx_perf_gpu": {
+    "en": "About {fps} FPS, probably held back by your graphics card. A lower Internal resolution or LOD distance, or a higher Minimum dynamic quality level, gives more frames.",
+    "pt": "Cerca de {fps} FPS, provavelmente segurado pela sua placa de vídeo. Resolução interna ou Distância do LOD menores, ou um Nível mínimo da qualidade dinâmica maior, dão mais quadros."
+  },
+  "gfx_perf_cpu": {
+    "en": "About {fps} FPS, probably held back by your processor (the game's own work), not your graphics card. Lowering resolution won't help much; a lower LOD distance or a higher Minimum dynamic quality level means fewer objects to prepare, and a frame rate limit just under it keeps motion steadier.",
+    "pt": "Cerca de {fps} FPS, provavelmente segurado pelo seu processador (o trabalho do próprio jogo), não pela placa de vídeo. Baixar a resolução quase não ajuda; uma Distância do LOD menor ou um Nível mínimo da qualidade dinâmica maior deixam menos objetos para preparar, e um limite de FPS um pouco abaixo disso deixa o movimento mais estável."
+  },
+  "gfx_perf_source": {
+    "en": "From the game's log of your last session; nothing is sent anywhere.",
+    "pt": "Do log do jogo da sua última sessão; nada é enviado para lugar nenhum."
+  },
+  "gfx_perf_gpu_sure": {
+    "en": "About {fps} FPS, held back by your graphics card: it was busy {busy}% of the time. A lower Internal resolution or LOD distance, or a higher Minimum dynamic quality level, gives more frames.",
+    "pt": "Cerca de {fps} FPS, segurado pela sua placa de vídeo: ela ficou ocupada {busy}% do tempo. Resolução interna ou Distância do LOD menores, ou um Nível mínimo da qualidade dinâmica maior, dão mais quadros."
+  },
+  "gfx_perf_cpu_sure": {
+    "en": "About {fps} FPS, held back by your processor (the game's own work): your graphics card was busy only {busy}% of the time. Lowering resolution won't help much; a lower LOD distance or a higher Minimum dynamic quality level means fewer objects to prepare, and a frame rate limit just under it keeps motion steadier.",
+    "pt": "Cerca de {fps} FPS, segurado pelo seu processador (o trabalho do próprio jogo): a placa de vídeo ficou ocupada só {busy}% do tempo. Baixar a resolução quase não ajuda; uma Distância do LOD menor ou um Nível mínimo da qualidade dinâmica maior deixam menos objetos para preparar, e um limite de FPS um pouco abaixo disso deixa o movimento mais estável."
+  },
+  "gfx_perf_apply": {
+    "en": "Apply to my personal preset",
+    "pt": "Aplicar no meu preset pessoal"
+  },
+  "gfx_perf_apply_what": {
+    "en": "Starts from what is set now, makes the changes above and saves it all as Renderer V2 - Custom Personal Graphics. Your other presets stay as they are.",
+    "pt": "Parte do que está configurado agora, faz as mudanças acima e salva tudo em Renderer V2 - Gráficos Pessoais. Os outros presets continuam como estão."
+  },
+  "gfx_perf_applied": {
+    "en": "Saved to Renderer V2 - Custom Personal Graphics, starting from {base}: {changes}. Play a few minutes and this card shows how it went.",
+    "pt": "Salvo em Renderer V2 - Gráficos Pessoais, a partir de {base}: {changes}. Jogue alguns minutos e este cartão mostra como ficou."
+  },
+  "gfx_perf_change": {
+    "en": "{name} {old} → {new}",
+    "pt": "{name} {old} → {new}"
+  },
+  "gfx_perf_unlimited": {
+    "en": "unlimited",
+    "pt": "sem limite"
+  },
+  "gfx_perf_your_setup": {
+    "en": "your current setup",
+    "pt": "a sua configuração atual"
+  },
+  "gfx_perf_plan": {
+    "en": "Suggested: {changes}.",
+    "pt": "Sugestão: {changes}."
+  },
+  "gfx_perf_note_vram": {
+    "en": "Video memory was nearly full ({used} of {budget} GB): a lower LOD distance keeps textures from being swapped out.",
+    "pt": "A memória de vídeo ficou quase cheia ({used} de {budget} GB): uma Distância do LOD menor evita que as texturas sejam trocadas."
+  },
+  "gfx_perf_note_hitches": {
+    "en": "Short freezes: about {n} frames over 50 ms per minute (slowest 1%: {p99} ms). These usually come from shaders being prepared or the city streaming in, more than from your settings.",
+    "pt": "Travadinhas: cerca de {n} quadros acima de 50 ms por minuto (1% mais lentos: {p99} ms). Elas costumam vir da preparação de shaders ou do carregamento da cidade, mais do que das suas configurações."
+  },
+  "gfx_perf_note_hitches_vram": {
+    "en": "Short freezes: about {n} frames over 50 ms per minute (slowest 1%: {p99} ms), likely from the nearly full video memory.",
+    "pt": "Travadinhas: cerca de {n} quadros acima de 50 ms por minuto (1% mais lentos: {p99} ms), provavelmente pela memória de vídeo quase cheia."
+  },
+  "gfx_perf_note_mixed": {
+    "en": "You changed settings during this session, so these numbers mix both setups.",
+    "pt": "Você mudou configurações durante esta sessão, então estes números misturam as duas."
+  },
+  "gfx_perf_compare": {
+    "en": "Since your last Apply (from {base}): {before} → {after} FPS.",
+    "pt": "Desde o seu último Aplicar (a partir de {base}): {before} → {after} FPS."
+  },
+  "gfx_perf_compare_p99": {
+    "en": "Slowest 1% of frames: {before} → {after} ms.",
+    "pt": "1% mais lentos: {before} → {after} ms."
+  },
+  "Windowed": {
+    "en": "Windowed",
+    "pt": "Janela"
+  },
+  "Borderless": {
+    "en": "Borderless (recommended)",
+    "pt": "Sem borda (recomendado)"
+  },
+  "bench_pc": {
+    "en": "Benchmark PC",
+    "pt": "Benchmark do PC"
+  },
+  "bench_button": {
+    "en": "Run benchmark",
+    "pt": "Rodar benchmark"
+  },
+  "bench_stop": {
+    "en": "Stop benchmark",
+    "pt": "Parar benchmark"
+  },
+  "bench_running": {
+    "en": "Benchmark running: Delsin runs 1.2 km through Seattle with a chase camera (about 3 minutes with loading). It uses its own save; yours are not touched. Do not use the controller meanwhile. V-Sync is off for the benchmark; your settings are not changed.",
+    "pt": "Benchmark rodando: o Delsin corre 1,2 km por Seattle com uma câmera atrás dele (cerca de 3 minutos com o carregamento). Ele usa um save próprio; os seus não são tocados. Não use o controle enquanto isso. O V-Sync fica desligado no benchmark; as suas opções não mudam."
+  },
+  "bench_done": {
+    "en": "Benchmark ({mode}): {avg} FPS average, 1% low {low1}, 0.1% low {low01} FPS, p99 {p99} ms, {stutters} frames over 50 ms.",
+    "pt": "Benchmark ({mode}): média de {avg} FPS, 1% low {low1}, 0.1% low {low01} FPS, p99 {p99} ms, {stutters} quadros acima de 50 ms."
+  },
+  "bench_stopped": {
+    "en": "Benchmark stopped before the end.",
+    "pt": "Benchmark interrompido antes do fim."
+  },
+  "bench_failed": {
+    "en": "The benchmark did not finish: {error}",
+    "pt": "O benchmark não terminou: {error}"
+  },
+  "bench_running_flight": {
+    "en": "Benchmark running: the camera flies 1.2 km over Seattle, the city loading around it (about 3 minutes with loading). It uses its own save; yours are not touched. Do not use the controller meanwhile. V-Sync is off for the benchmark; your settings are not changed.",
+    "pt": "Benchmark rodando: a câmera voa 1,2 km sobre Seattle, com a cidade carregando em volta dela (cerca de 3 minutos com o carregamento). Ele usa um save próprio; os seus não são tocados. Não use o controle enquanto isso. O V-Sync fica desligado no benchmark; as suas opções não mudam."
+  },
+  "bench_mode_walk": {
+    "en": "Mode: Delsin running",
+    "pt": "Modo: Delsin correndo"
+  },
+  "bench_mode_flight": {
+    "en": "Mode: camera flying",
+    "pt": "Modo: câmera voando"
+  },
+  "bench_done_walk": {
+    "en": "Delsin running",
+    "pt": "Delsin correndo"
+  },
+  "bench_done_flight": {
+    "en": "camera flying",
+    "pt": "câmera voando"
+  },
+  "bench_results_button": {
+    "en": "Results",
+    "pt": "Resultados"
+  },
+  "bench_results_title": {
+    "en": "Benchmark results",
+    "pt": "Resultados do benchmark"
+  },
+  "bench_results_none": {
+    "en": "No results yet. Run the benchmark (about 3 minutes): the result and this PC's hardware show up here and go at the top of every game log.",
+    "pt": "Nenhum resultado ainda. Rode o benchmark (cerca de 3 minutos): o resultado e o hardware deste PC aparecem aqui e vão para o começo de todo log do jogo."
+  },
+  "bench_avg": {
+    "en": "Average",
+    "pt": "Média"
+  },
+  "bench_results_scale": {
+    "en": "The bar goes up to the game's 60 FPS. 1% low / 0.1% low: the average of the slowest 1% / 0.1% of frames (the stutters you feel). Results are only comparable when their configuration is the same.",
+    "pt": "A barra vai até os 60 FPS do jogo. 1% low / 0,1% low: a média dos 1% / 0,1% de quadros mais lentos (as travadas que você sente). Só dá para comparar resultados de mesma configuração."
+  },
+  "bench_p99": {
+    "en": "p99 frame time",
+    "pt": "Quadro p99"
+  },
+  "bench_stutters": {
+    "en": "Frames over 50 ms",
+    "pt": "Quadros > 50 ms"
+  },
+  "bench_hardware": {
+    "en": "Hardware",
+    "pt": "Hardware"
+  },
+  "bench_row_os": {
+    "en": "System",
+    "pt": "Sistema"
+  },
+  "bench_results_in_log": {
+    "en": "The latest result and this hardware are written at the top of every game log, so a log sent with a problem report says what this PC does.",
+    "pt": "O último resultado e este hardware vão escritos no começo de todo log do jogo: um log enviado num relatório de problema já diz o que este PC faz."
+  },
+  "bench_results_history": {
+    "en": "All results (click one to see it)",
+    "pt": "Todos os resultados (clique para ver)"
+  },
+  "bench_results_run": {
+    "en": "Run again",
+    "pt": "Rodar de novo"
+  },
+  "bench_results_close": {
+    "en": "Close",
+    "pt": "Fechar"
+  },
+  "bench_stopping": {
+    "en": "Stopping the benchmark: closing its game.",
+    "pt": "Parando o benchmark: fechando o jogo dele."
+  },
+  "bench_save_standard": {
+    "en": "Standard save",
+    "pt": "Save padrão"
+  },
+  "bench_vsync_off": {
+    "en": "V-Sync off",
+    "pt": "V-Sync desligado"
+  },
+  "bench_fps_uncapped": {
+    "en": "FPS: uncapped",
+    "pt": "FPS: sem limite"
+  },
+  "bench_fps_60": {
+    "en": "FPS: 60 cap",
+    "pt": "FPS: limite 60"
+  },
+  "bench_fps_120": {
+    "en": "FPS: 120 cap",
+    "pt": "FPS: limite 120"
+  },
+  "bench_not_clean": {
+    "en": "Not a clean measurement (diagnostics were on or the engine was accelerated): do not compare it.",
+    "pt": "Não é uma medição limpa (havia diagnósticos ligados ou o motor estava acelerado): não compare."
+  },
+  "bench_min_fps": {
+    "en": "Lowest FPS",
+    "pt": "FPS mínimo"
+  },
+  "bench_max_fps": {
+    "en": "Highest FPS",
+    "pt": "FPS máximo"
+  },
+  "bench_pct60": {
+    "en": "Frames within 16.7 ms",
+    "pt": "Quadros em até 16,7 ms"
+  },
+  "bench_pct120": {
+    "en": "Frames within 8.3 ms",
+    "pt": "Quadros em até 8,3 ms"
+  },
+  "bench_over100": {
+    "en": "Frames over 100 ms",
+    "pt": "Quadros > 100 ms"
+  },
+  "bench_gpu_util": {
+    "en": "GPU busy",
+    "pt": "GPU ocupada"
+  },
+  "bench_gpu_idle": {
+    "en": "GPU idle",
+    "pt": "GPU ociosa"
+  },
+  "bench_cpu_ms": {
+    "en": "CPU per frame",
+    "pt": "CPU por quadro"
+  },
+  "bench_peak_ram": {
+    "en": "Peak RAM",
+    "pt": "RAM no pico"
+  },
+  "bench_peak_vram": {
+    "en": "Peak VRAM",
+    "pt": "VRAM no pico"
+  },
+  "bench_compiles": {
+    "en": "Shader compilations",
+    "pt": "Compilações de shader"
   }
 }

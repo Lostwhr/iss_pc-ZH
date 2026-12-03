@@ -31,7 +31,7 @@ ISS_SPEC_HIDDEN="${hidden[*]}" \
 dest=out/stage/$name
 rm -rf -- out/stage
 mkdir -p "$dest/out/gpu" "$dest/out/lib" "$dest/launcher" "$dest/system_lib"
-cp -r "out/pyi-dist/$PORT_NAME/." "$dest/"
+cp -rL "out/pyi-dist/$PORT_NAME/." "$dest/"   # -L: the bundle (PySide6) has .so symlinks; a release contains real files only (validate_stage refuses links)
 cp launcher/$PORT_ICON.png "$dest/launcher/"
 strip --strip-debug -o "$dest/out/tlg-probe" out/tlg-probe
 strip --strip-debug -o "$dest/out/gpu/libtlggpu.so" out/gpu/libtlggpu.so
@@ -64,7 +64,7 @@ cp -r tools/xpps "$dest/tools/"
 mkdir -p "$dest/tools/verify"
 cp tools/verify/*-107-art.json "$dest/tools/verify/"
 find "$dest" -name __pycache__ -prune -exec rm -r {} +
-cp LICENSE packaging/README-player.md "$dest/"
+cp LICENSE packaging/README-player.md packaging/recomplauncher.json "$dest/"
 if [[ -f ${CMAKE_PREFIX_PATH:-}/share/licenses/opus/COPYING ]]; then
     cp "$CMAKE_PREFIX_PATH/share/licenses/opus/COPYING" "$dest/LICENSE-opus.txt"
 fi
@@ -78,7 +78,10 @@ cat > "$dest/system_lib/LEIA-ME.txt" <<'TXT'
 Este jogo não precisa de módulos do firmware do console: a pasta fica vazia.
 This game needs no console firmware modules: leave this folder empty.
 TXT
-bash packaging/check_package.sh "$dest"
+out/pyenv/bin/python packaging/stage_release_data.py "$dest"
+if [[ ! -f "$dest/VERSION" ]]; then git rev-parse --short HEAD > "$dest/VERSION"; fi
+out/pyenv/bin/python launcher/update_install.py --manifest "$dest" "$(tr -d '\r\n' < "$dest/VERSION")"
+ISS_PACKAGE_PLATFORM=linux ISS_PACKAGE_PYTHON="$PWD/out/pyenv/bin/python" bash packaging/check_package.sh "$dest"
 mkdir -p dist
 tar -C out/stage -czf "dist/$name.tar.gz" "$name"
 du -sh "$dest" "dist/$name.tar.gz"

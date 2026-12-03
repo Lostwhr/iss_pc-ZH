@@ -18,6 +18,7 @@
 #include <pthread.h>
 #include <unistd.h>
 #include <sys/stat.h>
+#include <time.h>
 #ifdef _WIN32
 #include <windows.h>
 /* 64-bit sizes and times; directories are never opened as CRT descriptors. */
@@ -34,7 +35,7 @@ typedef struct stat HostStat;
 #endif
 #define ERR(n) ((int32_t)(UINT32_C(0x80020000)|(n)))
 #define MAX_FILES 1024
-#define MAX_MOUNTS 16
+#define MAX_MOUNTS 272
 
 typedef struct { int64_t sec, nsec; } GuestTimespec;
 typedef struct {
@@ -63,8 +64,17 @@ static File files[MAX_FILES];
 static Mount mounts[MAX_MOUNTS];
 static size_t mount_count, opens, reads, writes, missing;
 static size_t bounce_reads, direct_reads; /* TLG_FILE_DIRECT: which path each chunk of a read took */
-static uint64_t bytes_read;
+static uint64_t bytes_read, read_ns;
 static pthread_mutex_t lock=PTHREAD_MUTEX_INITIALIZER;
+/* Frame log (gpu_v2/gpu/iss_frame_log.h): opens, reads, bytes read and time spent reading. */
+static uint64_t read_clock_ns(void) {
+    struct timespec t; clock_gettime(CLOCK_MONOTONIC,&t);
+    return (uint64_t)t.tv_sec*1000000000u+(uint64_t)t.tv_nsec;
+}
+void runtime_file_stats(uint64_t out[4]) {
+    out[0]=__atomic_load_n(&opens,__ATOMIC_RELAXED); out[1]=__atomic_load_n(&reads,__ATOMIC_RELAXED);
+    out[2]=__atomic_load_n(&bytes_read,__ATOMIC_RELAXED); out[3]=__atomic_load_n(&read_ns,__ATOMIC_RELAXED);
+}
 /* Save-identity research only. No buffer edits or guest save-format assumptions. */
 static int karma_save_trace(void){const char *v=getenv("ISS_KARMA_SAVE_TRACE");return v&&v[0]=='1';}
 static int karma_save_file(const File *f){return f&&!strncmp(f->path,"/savedata",9)&&strstr(f->path,"/dis.dat")&&strlen(strstr(f->path,"/dis.dat"))==8;}
@@ -286,7 +296,24 @@ static int64_t do_open(const char *guest,int flags,int mode) {
         const unsigned n=__atomic_fetch_add(&verbose_opens,1,__ATOMIC_RELAXED);
         if (n<256 || !(n%1000)) printf("Verbose: file open #%u (%s) -> fd %d, flags %#x, %lld bytes%s\n",n,guest,fd,flags,(long long)s.st_size,dir ? ", directory" : "");
     }
-    if (open_trace_match(guest)) printf("OPEN_TRACE open %s -> fd %d, flags %#x, %lld bytes\n",guest,fd,flags,(long long)s.st_size);
+    if (open_trace_match(guest)) {
+        /* route time and the game's return addresses on the stack (code at 0x800000000..+0xcc55b7) */
+        extern volatile uint32_t runtime_route_ms;
+        const uint64_t *sp=(const uint64_t *)__builtin_frame_address(0);
+        uint64_t calls[5]={0}; int found=0, words=768;
+#ifdef _WIN32
+        MEMORY_BASIC_INFORMATION mbi;   /* stay inside the stack's region */
+        if (VirtualQuery(sp,&mbi,sizeof(mbi))) {
+            const uintptr_t end=(uintptr_t)mbi.BaseAddress+mbi.RegionSize;
+            if ((uintptr_t)(sp+words)>end) words=(int)((end-(uintptr_t)sp)/8);
+        } else words=0;
+#endif
+        for (int k=0; k<words && found<5; ++k)
+            if (sp[k]>=0x800000000ull && sp[k]<0x800cc55b7ull) calls[found++]=sp[k]-0x800000000ull;
+        printf("OPEN_TRACE open %s -> fd %d, flags %#x, %lld bytes, route %d ms, game %llx %llx %llx %llx %llx\n",guest,fd,flags,
+               (long long)s.st_size,(int)runtime_route_ms,(unsigned long long)calls[0],(unsigned long long)calls[1],
+               (unsigned long long)calls[2],(unsigned long long)calls[3],(unsigned long long)calls[4]);
+    }
     if (audio_trace() && strstr(guest,"sound/")) printf("Audio trace: open(%s) -> fd %d, %lld bytes\n",guest,fd,(long long)s.st_size);
     const char *mod_trace=getenv("TLG_MOD_TRACE"), *mod_root=getenv("TLG_MODS_DIR");
     if (mod_trace && mod_trace[0]=='1' && mod_root) {
@@ -468,6 +495,7 @@ static int64_t do_read(int fd,void *buffer,uint64_t size) {
 #ifdef _WIN32
     File *f=fd>=3 ? get(fd) : NULL;
     ssize_t n;
+    const uint64_t started=read_clock_ns();
     if (f) {
         pthread_mutex_lock(&f->io);
         karma_offset=f->offset;
@@ -477,8 +505,10 @@ static int64_t do_read(int fd,void *buffer,uint64_t size) {
     } else n=full_io(h,buffer,size,-1);
 #else
     if(fd>=3&&karma_save_file(get(fd)))karma_offset=host_lseek(h,0,SEEK_CUR);
+    const uint64_t started=read_clock_ns();
     ssize_t n=full_io(h,buffer,size,-1);
 #endif
+    __atomic_add_fetch(&read_ns,read_clock_ns()-started,__ATOMIC_RELAXED);
     if (n<0) { int e=errno; log_read_problem("read",fd,size,-1,n,e); open_trace_read(fd,"read FAILED",karma_offset,size,n); return -e; }
     open_trace_read(fd,"read",karma_offset,size,n);
     trace_startup_package_read(fd,karma_offset,size,n);
@@ -490,7 +520,9 @@ static int64_t do_read(int fd,void *buffer,uint64_t size) {
 static int64_t do_pread(int fd,void *buffer,uint64_t size,int64_t offset) {
     int h=host_fd(fd);
     if (h<0) return -EBADF;
+    const uint64_t started=read_clock_ns();
     ssize_t n=full_io(h,buffer,size,offset);
+    __atomic_add_fetch(&read_ns,read_clock_ns()-started,__ATOMIC_RELAXED);
     if (n<0) { int e=errno; log_read_problem("pread",fd,size,offset,n,e); open_trace_read(fd,"pread FAILED",offset,size,n); return -e; }
     open_trace_read(fd,"pread",offset,size,n);
     trace_startup_package_read(fd,offset,size,n);

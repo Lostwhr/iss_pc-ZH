@@ -286,6 +286,9 @@ void Load() {
         }
         std::fclose(file);
         std::printf("Settings: %s\n", Path());
+    } else {
+        // A new installation (no tlg.ini yet): Borderless, the recommended mode.
+        v.display_mode = TlgGraphics::Borderless;
     }
     // Environment overrides (scripts, A/B tests).
     if (const char* env = std::getenv("TLG_UPSCALER")) {
@@ -318,6 +321,11 @@ void Load() {
         if (const char* value = std::getenv(env); value && value[0]) {
             Set(v, key, value);
         }
+    }
+    // TLG_OVERLAY_ITEMS=<mask>: the overlay's items (TlgPerfStats::Item bits; 127 = all), e.g. for
+    // the benchmark, which shows every statistic.
+    if (const char* items = std::getenv("TLG_OVERLAY_ITEMS"); items && items[0]) {
+        v.overlay_items = unsigned(std::strtoul(items, nullptr, 0)) & TlgPerfStats::AllItems;
     }
     v.startup_preset = v.preset;
     v.startup_upscaler = v.upscaler;
