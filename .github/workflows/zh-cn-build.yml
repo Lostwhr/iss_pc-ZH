@@ -146,6 +146,16 @@ jobs:
             mingw-w64-clang-x86_64-zydis mingw-w64-clang-x86_64-spirv-tools
             mingw-w64-clang-x86_64-spirv-headers mingw-w64-clang-x86_64-spirv-cross
             mingw-w64-clang-x86_64-freetype
+      - name: Normalize submodule line endings
+        shell: msys2 {0}
+        working-directory: port
+        run: |
+          git config --global core.autocrlf false
+          git config --global core.eol lf
+          git config --global apply.ignoreWhitespace change
+          git submodule foreach --recursive 'git config core.autocrlf false'
+          git submodule update --init --recursive --force
+          git -C gpu/third_party/fsr-vulkan checkout -- .
       - name: Build
         env:
           MSYS2_ROOT: ${{ runner.temp }}/msys64
