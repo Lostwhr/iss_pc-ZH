@@ -3,8 +3,8 @@
 # 1) localize: makes sure main carries exactly the 64677b3 tree plus the zh-CN payload, then
 #    commits it (idempotent: with no change it reports changed=no and the build is skipped,
 #    unless force_build is set);
-# 2) windows / linux: same runner, toolchain, flags and packaging steps as the upstream build.yml;
-# 3) release: publishes the iss_pc-ZH-<version>-<platform> packages with SHA256SUMS.
+# 2) windows: same runner, toolchain, flags and packaging steps as the upstream build.yml;
+# 3) release: publishes the Windows package with SHA256SUMS. Linux is deliberately not built.
 # No game or console file is ever built in or uploaded.
 name: zh-cn-build
 
@@ -203,83 +203,10 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-  linux:
-    name: Linux package
-    needs: localize
-    if: needs.localize.outputs.build == 'yes'
-    runs-on: ubuntu-24.04
-    defaults:
-      run:
-        working-directory: port
-    env:
-      CC: gcc-14
-      CXX: g++-14
-      PKG_CONFIG_PATH: /opt/tlgdeps/lib/pkgconfig:/opt/tlgdeps/lib64/pkgconfig:/opt/tlgdeps/lib/x86_64-linux-gnu/pkgconfig
-      CMAKE_PREFIX_PATH: /opt/tlgdeps
-      LD_LIBRARY_PATH: /opt/tlgdeps/lib:/opt/tlgdeps/lib64:/opt/tlgdeps/lib/x86_64-linux-gnu
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ needs.localize.outputs.sha }}
-          fetch-depth: 0
-          submodules: recursive
-      - name: System packages
-        run: |
-          sudo apt-get update -q
-          sudo apt-get install -y -q --no-install-recommends gcc-14 g++-14 cmake ninja-build pkg-config nasm \
-            curl git python3-venv python3-tk libvulkan-dev glslang-tools libboost-dev \
-            libxxhash-dev zlib1g-dev libx11-dev libxcb1-dev libxext-dev libxrandr-dev libxcursor-dev \
-            libxi-dev libxss-dev libxtst-dev libxkbcommon-dev libwayland-dev wayland-protocols \
-            libdecor-0-dev libegl-dev libgl-dev libdrm-dev libgbm-dev libpulse-dev libasound2-dev \
-            libpipewire-0.3-dev libudev-dev libdbus-1-dev libusb-1.0-0-dev libfreetype-dev \
-            clang libssl-dev fonts-noto-cjk
-      - name: Cache built libraries
-        id: deps
-        uses: actions/cache@v4
-        with:
-          path: /opt/tlgdeps
-          key: tlgdeps-ubuntu2404-${{ hashFiles('port/packaging/linux/build_deps.sh') }}
-      - name: Build libraries (SDL3, Zydis, fmt, FFmpeg)
-        if: steps.deps.outputs.cache-hit != 'true'
-        run: |
-          sudo mkdir -p /opt/tlgdeps && sudo chown "$USER" /opt/tlgdeps
-          bash packaging/linux/build_deps.sh
-      - name: Build
-        run: TLG_RENDERER_V2=1 TLG_LTO=ON TLG_PGO=off bash build.sh
-      - name: Python tests (informative)
-        continue-on-error: true
-        run: |
-          set -euo pipefail
-          source packaging/port.env
-          python3 -m venv out/pyenv
-          out/pyenv/bin/python -m pip install -q --disable-pip-version-check iced-x86==1.21.0 "$PORT_QT_PACKAGE"
-          QT_QPA_PLATFORM=offscreen out/pyenv/bin/python -m unittest discover -s tests
-      - name: Package
-        run: bash packaging/linux/package.sh
-      - name: Smoke test (frozen launcher, English + Chinese)
-        run: |
-          set -euo pipefail
-          smoke=$(mktemp -d)
-          tar -C "$smoke" -xzf dist/infamous-linux-x86_64.tar.gz
-          out=$(QT_QPA_PLATFORM=offscreen timeout 180 "$smoke/infamous-linux-x86_64/inFAMOUS Second Son" --selftest 2>&1) || { echo "$out"; exit 1; }
-          echo "$out"
-          grep -qx 'selftest ok' <<<"$out"
-      - name: Rename the package
-        run: |
-          set -euo pipefail
-          mv dist/infamous-linux-x86_64.tar.gz "dist/iss_pc-ZH-${ZHP_VERSION}-${{ needs.localize.outputs.short }}-linux-x86_64.tar.gz"
-          ls -la dist
-      - uses: actions/upload-artifact@v4
-        with:
-          name: iss_pc-ZH-linux-x86_64
-          path: port/dist/iss_pc-ZH-*-linux-x86_64.tar.gz
-          if-no-files-found: error
-          retention-days: 14
-
   release:
     name: Publish the release
-    needs: [localize, windows, linux]
-    if: needs.windows.result == 'success' && needs.linux.result == 'success'
+    needs: [localize, windows]
+    if: needs.windows.result == 'success'
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -313,7 +240,6 @@ jobs:
           中文说明见仓库中的 `README.zh-CN.md`。
 
           - Windows 10/11 64-bit: `iss_pc-ZH-2026.12.03-<commit>-windows-x86_64.zip`
-          - Linux x86-64: `iss_pc-ZH-2026.12.03-<commit>-linux-x86_64.tar.gz`
           NOTES
           gh release create "$tag" dist/* --target "${{ needs.localize.outputs.sha }}" \
             --title "iss_pc-ZH ${{ env.ZHP_VERSION }} (${{ needs.localize.outputs.short }})" \
