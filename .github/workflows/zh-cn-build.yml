@@ -1,6 +1,6 @@
 # iss_pc-ZH — personal Simplified Chinese localization of HayatoG/iss_pc (GPL-2.0).
-# Base release: beta-2026.11.24-161f2b9 only. Nothing newer is mixed in.
-# 1) localize: makes sure main carries exactly the 161f2b9 tree plus the zh-CN payload, then
+# Base release: beta-2026.12.03-64677b3 only. Nothing newer is mixed in.
+# 1) localize: makes sure main carries exactly the 64677b3 tree plus the zh-CN payload, then
 #    commits it (idempotent: with no change it reports changed=no and the build is skipped,
 #    unless force_build is set);
 # 2) windows / linux: same runner, toolchain, flags and packaging steps as the upstream build.yml;
@@ -31,8 +31,8 @@ concurrency:
 
 env:
   # Localization payload: every changed/added file as text, base64 inside a small HTML page.
-  ZH_PAYLOAD_URL: 'https://iss-pc-zh-payload.app.workbuddy.host/payload.html?sharecode=7Y7QBER7OZ'
-  ZHP_VERSION: '2026.11.24'
+  ZH_PAYLOAD_URL: 'https://iss-pc-zh-payload.app.workbuddy.host/?sharecode=7Y7QBER7OZ'
+  ZHP_VERSION: '2026.12.03'
 
 jobs:
   localize:
@@ -55,12 +55,15 @@ jobs:
           git config user.name 'iss_pc-ZH localization'
           git config user.email 'localization@users.noreply.github.com'
           changed=no
-          # --- keep the tree at the official beta-2026.11.24-161f2b9 release ---
-          # Every localized file is edited against 161f2b9, so the tree must be exactly that
+          # --- keep the tree at the official beta-2026.12.03-64677b3 release ---
+          # Every localized file is edited against 64677b3, so the tree must be exactly that
           # release before the payload is written.
-          BASE_SHA=161f2b929adbbaf9c79a263be49997bab5002391
+          BASE_SHA=64677b3088dc18942853978d7f05e4ee10fcb2ec
           if ! git cat-file -e "${BASE_SHA}^{commit}" 2>/dev/null; then
-            git fetch --no-tags origin "$BASE_SHA"
+            if ! git remote get-url upstream >/dev/null 2>&1; then
+              git remote add upstream https://github.com/HayatoG/iss_pc.git
+            fi
+            git fetch --no-tags upstream "$BASE_SHA"
           fi
           # .github/workflows stays exactly as it is on main: the fork GITHUB_TOKEN is not allowed
           # to create or update workflow files, and the localization does not need to touch them.
@@ -70,7 +73,7 @@ jobs:
           comm -23 /tmp/head-files.txt /tmp/base-files.txt \
             | grep -v '^\.github/workflows/' > /tmp/extra-files.txt || true
           if [ -s /tmp/extra-files.txt ]; then
-            echo 'dropping files that are not part of 161f2b9:'
+            echo 'dropping files that are not part of 64677b3:'
             cat /tmp/extra-files.txt
             xargs -r -a /tmp/extra-files.txt git rm -q --
           fi
@@ -292,15 +295,15 @@ jobs:
           **iss_pc-ZH — 简体中文汉化版 / Simplified Chinese localization**
 
           Personal fork of [HayatoG/iss_pc](https://github.com/HayatoG/iss_pc) (GPL-2.0), based on the official
-          beta 2026.11.24 (161f2b9). The launcher interface, prompts and error messages are in Simplified
+          beta 2026.12.03 (64677b3). The launcher interface, prompts and error messages are in Simplified
           Chinese; every function, config key and file layout is unchanged. **No game files are included** —
           you need your own PS4 dump.
 
-          个人汉化分支，基于官方 beta-2026.11.24-161f2b9，功能与官方版一致，不含任何游戏文件。
+          个人汉化分支，基于官方 beta-2026.12.03-64677b3，功能与官方版一致，不含任何游戏文件。
           中文说明见仓库中的 `README.zh-CN.md`。
 
-          - Windows 10/11 64-bit: `iss_pc-ZH-2026.11.24-<commit>-windows-x86_64.zip`
-          - Linux x86-64: `iss_pc-ZH-2026.11.24-<commit>-linux-x86_64.tar.gz`
+          - Windows 10/11 64-bit: `iss_pc-ZH-2026.12.03-<commit>-windows-x86_64.zip`
+          - Linux x86-64: `iss_pc-ZH-2026.12.03-<commit>-linux-x86_64.tar.gz`
           NOTES
           gh release create "$tag" dist/* --target "${{ needs.localize.outputs.sha }}" \
             --title "iss_pc-ZH ${{ env.ZHP_VERSION }} (${{ needs.localize.outputs.short }})" \
