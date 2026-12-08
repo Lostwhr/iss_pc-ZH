@@ -1,5 +1,5 @@
 # iss_pc-ZH — personal Simplified Chinese localization of HayatoG/iss_pc (GPL-2.0).
-# Base release: beta-2026.12.03-64677b3 only. Nothing newer is mixed in.
+# Base release: v2026.12.05-6eeab66 only. Nothing newer is mixed in.
 # 1) localize: makes sure main carries exactly the 64677b3 tree plus the zh-CN payload, then
 #    commits it (idempotent: with no change it reports changed=no and the build is skipped,
 #    unless force_build is set);
@@ -32,7 +32,7 @@ concurrency:
 env:
   # Localization payload: every changed/added file as text, base64 inside a small HTML page.
   ZH_PAYLOAD_URL: 'https://iss-pc-zh-payload.app.workbuddy.host/?sharecode=7Y7QBER7OZ'
-  ZHP_VERSION: '2026.12.03'
+  ZHP_VERSION: '2026.12.05'
 
 jobs:
   localize:
@@ -55,10 +55,10 @@ jobs:
           git config user.name 'iss_pc-ZH localization'
           git config user.email 'localization@users.noreply.github.com'
           changed=no
-          # --- keep the tree at the official beta-2026.12.03-64677b3 release ---
-          # Every localized file is edited against 64677b3, so the tree must be exactly that
+          # --- keep the tree at the official v2026.12.05-6eeab66 release ---
+          # Every localized file is edited against 6eeab66, so the tree must be exactly that
           # release before the payload is written.
-          BASE_SHA=64677b3088dc18942853978d7f05e4ee10fcb2ec
+          BASE_SHA=6eeab6618da668d4dedf259ccad34b09fcba3df1
           if ! git cat-file -e "${BASE_SHA}^{commit}" 2>/dev/null; then
             if ! git remote get-url upstream >/dev/null 2>&1; then
               git remote add upstream https://github.com/HayatoG/iss_pc.git
@@ -232,11 +232,11 @@ jobs:
           **iss_pc-ZH — 简体中文汉化版 / Simplified Chinese localization**
 
           Personal fork of [HayatoG/iss_pc](https://github.com/HayatoG/iss_pc) (GPL-2.0), based on the official
-          beta 2026.12.03 (64677b3). The launcher interface, prompts and error messages are in Simplified
+          v2026.12.05 (6eeab66). The launcher interface, prompts and error messages are in Simplified
           Chinese; every function, config key and file layout is unchanged. **No game files are included** —
           you need your own PS4 dump.
 
-          个人汉化分支，基于官方 beta-2026.12.03-64677b3，功能与官方版一致，不含任何游戏文件。
+          个人汉化分支，基于官方 v2026.12.05-6eeab66，功能与官方版一致，不含任何游戏文件。
           中文说明见仓库中的 `README.zh-CN.md`。
 
           - Windows 10/11 64-bit: `iss_pc-ZH-2026.12.03-<commit>-windows-x86_64.zip`
