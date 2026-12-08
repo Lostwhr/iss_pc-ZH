@@ -777,16 +777,9 @@ def blocking(problems):
 
 
 def update_ini(path, values):
-    """Sets keys in tlg.ini (the in-game menu's file), keeping every other line."""
-    lines = path.read_text(encoding='utf-8').splitlines() if path.is_file() else ['# tlg settings']
-    seen = set()
-    for i, line in enumerate(lines):
-        key = line.split('=', 1)[0].strip()
-        if key in values:
-            lines[i] = f'{key}={values[key]}'
-            seen.add(key)
-    lines += [f'{k}={v}' for k, v in values.items() if k not in seen]
-    path.write_text('\n'.join(lines) + '\n', encoding='utf-8')
+    """Sets keys in tlg.ini (the in-game menu's file), keeping every other line. Same cooperating
+    lock and atomic replacement as the in-game menu and the launcher's other writers (ini_atomic.py)."""
+    backports_table.write_ini(path, values)
 
 
 # The serial the GPU backend names this game's shader cache after (another region's copy: its
@@ -1359,6 +1352,18 @@ def launch(settings, seconds=0, extra_env=None):
         cmd += ['--isa-rewrite', str(ISA_TABLE)]
     prefer_dedicated_gpu(probe)
     raise_open_file_limit()
+    env = build_env(settings, extra_env, resolved_language=language, ini_lines=ini_lines,
+                    pad_report=discovery.get('pad_report'))
+    if probe == V2_PROBE:
+        # Lighting performance (Revision 2): the lighting shader ce1675e0 rebuilt once from the player's own translated
+        # module with the pinned tools in tools/shader-local, before the game starts (shader_local.py). Any failure, or
+        # ISS_LIGHTING_LOCAL=0, keeps the original shader; nothing derived from the game ships with the port.
+        try:   # never keeps the game from starting, even with a partial install (module or tools missing)
+            import shader_local
+            env.update(shader_local.prepare(data, PORT_DIR, environ=env, log=lambda line: print(line, flush=True),
+                                            log_dir=LOG_DIR, title=game_title(settings['game_dir'])))
+        except Exception as error:
+            print(f'Local lighting shader: unavailable ({type(error).__name__}); original shader', flush=True)
     with open(log, 'wb') as out:   # the child keeps its own copy of the descriptor
         # First lines of every log: this PC's hardware and the launcher benchmark's latest result (bench_results.py), so a
         # log attached to a problem report tells what the PC does. Never keeps the game from starting.
@@ -1369,8 +1374,7 @@ def launch(settings, seconds=0, extra_env=None):
         except Exception as error:
             out.write(f'Hardware: unknown ({error})\n'.encode('utf-8', 'replace'))
             out.flush()
-        process = subprocess.Popen(cmd, cwd=str(data), env=build_env(settings, extra_env, resolved_language=language,
-                                   ini_lines=ini_lines, pad_report=discovery.get('pad_report')),
+        process = subprocess.Popen(cmd, cwd=str(data), env=env,
                                    stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT,
                                    **detach_options())
     return process, log

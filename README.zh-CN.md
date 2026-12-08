@@ -1,7 +1,7 @@
 # iss_pc-ZH — inFAMOUS Second Son 原生 PC 移植版（简体中文汉化）
 
 > **这是个人汉化分支，不是官方项目。** 上游项目：[HayatoG/iss_pc](https://github.com/HayatoG/iss_pc)（GPL-2.0）。
-> 本仓库基于官方 **Beta 2026.12.03（64677b3）** 制作，只改动用户可见文字与必要的界面显示代码，不改动任何功能逻辑。
+> 本仓库基于官方 **Beta 2026.12.05（6eeab66）** 制作，只改动用户可见文字与必要的界面显示代码，不改动任何功能逻辑。
 > 上游作者：**HayatoG**（YouTube [@hayatog-dev](https://www.youtube.com/@hayatog-dev)）· 联合开发：sunnyGeezy。
 
 ---
@@ -60,7 +60,7 @@
 - `port/launcher/qt/qml/Launcher/Theme.qml`：新增 `tri(en, pt, zh)`，替换原 QML 内的双语三元表达式。
 - 未改动：函数名、变量、配置键、`tlg.ini` 格式、命令行参数、API、文件名、目录结构、EXE/DLL 名称、
   第三方组件调用方式、游戏启动流程。配置文件与原版**完全兼容**（原版可读本版生成的 `tlg.ini`，反之亦然）。
-- 汉化改动是针对 `64677b3` 源码逐文件迁移的；上游 11.24 → 12.03 之间新增的 Python 文件与功能代码保持原样。
+- 汉化改动是针对 `6eeab66` 源码逐文件迁移的；上游 11.24 → 12.03 之间新增的 Python 文件与功能代码保持原样。
 
 ## 已知问题 / 未测试内容
 
@@ -82,4 +82,4 @@
 ## 上游
 
 - 官方仓库：[https://github.com/HayatoG/iss_pc](https://github.com/HayatoG/iss_pc)
-- 本分支对应的发布：[beta-2026.12.03-64677b3](https://github.com/HayatoG/iss_pc/releases/tag/beta-2026.12.03-64677b3)
+- 本分支对应的发布：[v2026.12.05-6eeab66](https://github.com/HayatoG/iss_pc/releases/tag/v2026.12.05-6eeab66)
